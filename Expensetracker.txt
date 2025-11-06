@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Expense Tracker</title>
+<style>
+body { font-family: "Poppins", sans-serif; background-color: #f5f0e6; margin: 0; color: #3e2c1b; }
+header { background: linear-gradient(135deg,#d8c3a5,#f5f0e6); text-align:center; padding:25px 10px; box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+header h1 { margin:0; color:#3e2c1b; }
+
+.container {
+  display: flex;
+  gap: 30px;
+  width: 90%;
+  max-width: 900px;
+  margin: 40px auto;
+  background: #fffaf2;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.1);
+  padding: 25px;
+  color: #3e2c1b;
+}
+
+.main-content {
+  flex: 3;
+}
+
+.side-box {
+  flex: 1;
+  background-color: #d8c3a5;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.1);
+  color: #3e2c1b;
+}
+
+#checkBalanceBtn {
+  width: 100%;
+  padding: 12px 0;
+  font-weight: bold;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #c2a476;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-bottom: 15px;
+}
+
+#checkBalanceBtn:hover {
+  background-color: #a6865c;
+}
+
+/* Container for the cash and bank buttons with editable inputs */
+.balance-edit-container {
+  display: none;
+  gap: 10px;
+  flex-direction: column;
+  width: 100%;
+}
+
+.balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.balance-button {
+  background-color: #c2a476;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 15px;
+  font-weight: bold;
+  color: white;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.3s;
+}
+
+.balance-button:hover {
+  background-color: #a6865c;
+}
+
+.balance-input {
+  flex-grow: 1;
+  padding: 7px 10px;
+  font-weight: bold;
+  font-size: 1rem;
+  border: 2px solid #a68c5a;
+  border-radius: 6px;
+  color: #3e2c1b;
+  background-color: #faf6ef;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+.balance-input::-webkit-inner-spin-button,
+.balance-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+h2 { text-align: center; color: #5b4636; }
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+form input, form select {
+  flex: 1 1 100%;
+  padding: 10px;
+  border: 1px solid #c2b8a3;
+  border-radius: 6px;
+  background-color: #faf6ef;
+}
+
+form button {
+  padding: 10px 15px;
+  border: none;
+  background-color: #c2a476;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+form button:hover {
+  background-color: #a6865c;
+}
+
+.balance { text-align: center; margin-bottom: 20px;}
+.balance h3 { margin: 5px 0;}
+.tabs { display: flex; justify-content: center; margin-bottom: 15px; }
+.tab-btn {
+  padding: 10px 20px;
+  border: 1px solid #c2b8a3;
+  border-radius: 6px 6px 0 0;
+  margin: 0 5px;
+  cursor: pointer;
+  background-color: #f0e7d8;
+  transition: 0.3s;
+  color: #3e2c1b;
+  font-weight: bold;
+}
+.tab-btn.income { color: green; }
+.tab-btn.expense { color: red; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 10px; display: none; }
+th, td { border: 1px solid #e0d6c3; padding: 10px; text-align: center; position: relative; }
+th { background-color: #d9c8b4; }
+tr:nth-child(even) { background-color: #f8f3ec; }
+tr:hover { background-color: #f2e5d5; }
+
+.more-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  position: relative;
+}
+
+.more-menu {
+  display: none;
+  position: absolute;
+  right: 10px;
+  top: 25px;
+  background-color: #fffaf2;
+  border: 1px solid #c2b8a3;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  min-width: 80px;
+}
+
+.more-menu button {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.more-menu button:hover {
+  background-color: #c2a476;
+  color: white;
+  border-radius: 4px;
+}
+
+footer { text-align: center; background-color: #d8c3a5; padding: 15px; margin-top: 30px; }
+
+@media (max-width: 700px) {
+  .container {
+    flex-direction: column;
+  }
+  .side-box {
+    width: 100%;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Expense Tracker</h1>
+</header>
+<div class="container">
+  
+  <div class="main-content">
+    <h2>Track Your Income & Expenses</h2>
+
+    <div class="balance">
+      <h3>Total Balance: ₹<span id="balance">0</span></h3>
+      <h4>Income: ₹<span id="income">0</span> | Expenses: ₹<span id="expense">0</span></h4>
+    </div>
+
+    <form id="transactionForm">
+      <input type="text" id="name" placeholder="Enter transaction name" required />
+      <input type="number" id="amount" placeholder="Enter amount" required />
+      <input type="date" id="date" required />
+      <select id="type" required>
+        <option value="" disabled selected>Select type</option>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <select id="category" required>
+        <option value="" disabled selected>Select category</option>
+        <option value="Cash">Cash</option>
+        <option value="Bank">Bank</option>
+      </select>
+      <button type="submit">Add Transaction</button>
+    </form>
+
+    <div class="tabs">
+      <button class="tab-btn income" id="showIncome">Income</button>
+      <button class="tab-btn expense" id="showExpense">Expense</button>
+    </div>
+
+    <table id="incomeTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Amount (₹)</th>
+          <th>Date</th>
+          <th>Category</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <table id="expenseTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Amount (₹)</th>
+          <th>Date</th>
+          <th>Category</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="side-box">
+    <button id="checkBalanceBtn">Check Balance</button>
+
+    <div class="balance-edit-container" id="balanceEditContainer" >
+      <div class="balance-row">
+        <button class="balance-button" id="cashBtn" type="button">Cash</button>
+        <input type="number" min="0" class="balance-input" id="cashInput" />
+      </div>
+      <div class="balance-row">
+        <button class="balance-button" id="bankBtn" type="button">Bank</button>
+        <input type="number" min="0" class="balance-input" id="bankInput" />
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2025 Expense Tracker | Built with ❤️</p>
+</footer>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+let editId = null;
+
+let manualBalances = JSON.parse(localStorage.getItem('manualBalances')) || { cash: 0, bank: 0 };
+
+const form = document.getElementById('transactionForm');
+const incomeTable = document.getElementById('incomeTable');
+const expenseTable = document.getElementById('expenseTable');
+const balanceEl = document.getElementById('balance');
+const incomeEl = document.getElementById('income');
+const expenseEl = document.getElementById('expense');
+const showIncomeBtn = document.getElementById('showIncome');
+const showExpenseBtn = document.getElementById('showExpense');
+
+const checkBalanceBtn = document.getElementById('checkBalanceBtn');
+const balanceEditContainer = document.getElementById('balanceEditContainer');
+const cashBtn = document.getElementById('cashBtn');
+const bankBtn = document.getElementById('bankBtn');
+const cashInput = document.getElementById('cashInput');
+const bankInput = document.getElementById('bankInput');
+
+function renderTransactions() {
+  const incomeBody = incomeTable.querySelector('tbody');
+  const expenseBody = expenseTable.querySelector('tbody');
+  incomeBody.innerHTML = '';
+  expenseBody.innerHTML = '';
+
+  let incomeTotal = 0;
+  let expenseTotal = 0;
+
+  transactions.forEach(t => {
+    const row = document.createElement('tr');
+    const dateObj = new Date(t.date);
+    const formattedDate = ("0" + dateObj.getDate()).slice(-2) + "/" +
+      ("0" + (dateObj.getMonth() + 1)).slice(-2) + "/" +
+      dateObj.getFullYear();
+
+    row.innerHTML = `<td>${t.name}</td>
+                     <td>₹${t.amount.toLocaleString()}</td>
+                     <td>${formattedDate}</td>
+                     <td>${t.category}</td>
+                     <td>
+                      <button class="more-btn">⋮</button>
+                      <div class="more-menu">
+                       <button onclick="editTransaction(${t.id})">Edit</button>
+                       <button onclick="deleteTransaction(${t.id})">Delete</button>
+                      </div>
+                     </td>`;
+    if (t.type === 'income') {
+      incomeBody.appendChild(row);
+      incomeTotal += t.amount;
+    } else {
+      expenseBody.appendChild(row);
+      expenseTotal += t.amount;
+    }
+  });
+
+  balanceEl.textContent = (incomeTotal - expenseTotal).toLocaleString();
+  incomeEl.textContent = incomeTotal.toLocaleString();
+  expenseEl.textContent = expenseTotal.toLocaleString();
+
+  document.querySelectorAll('.more-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      closeAllMenus();
+      const menu = btn.nextElementSibling;
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    });
+  });
+
+  incomeTable.style.display = showIncomeBtn.classList.contains('active') ? 'table' : 'none';
+  expenseTable.style.display = showExpenseBtn.classList.contains('active') ? 'table' : 'none';
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const type = document.getElementById('type').value;
+  const date = document.getElementById('date').value;
+  const category = document.getElementById('category').value;
+  if (!name || !type || isNaN(amount) || !date || !category) return;
+
+  if (editId) {
+    transactions = transactions.map(t => t.id === editId ? { id: t.id, name, amount, type, date, category } : t);
+    editId = null;
+  } else {
+    transactions.push({ id: Date.now(), name, amount, type, date, category });
+  }
+  localStorage.setItem('transactions', JSON.stringify(transactions));
+  form.reset();
+  renderTransactions();
+});
+
+function deleteTransaction(id) {
+  transactions = transactions.filter(t => t.id !== id);
+  localStorage.setItem('transactions', JSON.stringify(transactions));
+  renderTransactions();
+}
+
+function editTransaction(id) {
+  const t = transactions.find(t => t.id === id);
+  document.getElementById('name').value = t.name;
+  document.getElementById('amount').value = t.amount;
+  document.getElementById('type').value = t.type;
+  document.getElementById('date').value = t.date;
+  document.getElementById('category').value = t.category;
+  editId = id;
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.more-menu').forEach(menu => menu.style.display = 'none');
+}
+
+document.addEventListener('click', () => {
+  closeAllMenus();
+});
+
+showIncomeBtn.addEventListener('click', () => {
+  if (showIncomeBtn.classList.contains('active')) {
+    showIncomeBtn.classList.remove('active');
+  } else {
+    showIncomeBtn.classList.add('active');
+    showExpenseBtn.classList.remove('active');
+  }
+  renderTransactions();
+});
+showExpenseBtn.addEventListener('click', () => {
+  if (showExpenseBtn.classList.contains('active')) {
+    showExpenseBtn.classList.remove('active');
+  } else {
+    showExpenseBtn.classList.add('active');
+    showIncomeBtn.classList.remove('active');
+  }
+  renderTransactions();
+});
+
+function calculateCategoryBalances() {
+  let cashSum = 0, bankSum = 0;
+  transactions.forEach(t => {
+    if (t.category === 'Cash') cashSum += (t.type === 'income' ? t.amount : -t.amount);
+    else if (t.category === 'Bank') bankSum += (t.type === 'income' ? t.amount : -t.amount);
+  });
+  cashSum += manualBalances?.cash || 0;
+  bankSum += manualBalances?.bank || 0;
+  return { cashSum, bankSum };
+}
+
+// Toggle balance edit container visibility
+checkBalanceBtn.addEventListener('click', () => {
+  if (balanceEditContainer.style.display === 'flex') {
+    balanceEditContainer.style.display = 'none';
+  } else {
+    balanceEditContainer.style.display = 'flex';
+    updateBalanceInputs();
+  }
+});
+
+// Update the editable inputs with calculated balances
+function updateBalanceInputs() {
+  const { cashSum, bankSum } = calculateCategoryBalances();
+  cashInput.value = cashSum.toFixed(2);
+  bankInput.value = bankSum.toFixed(2);
+}
+
+// On input change save manual balances and update localStorage
+cashInput.addEventListener('input', () => {
+  const val = parseFloat(cashInput.value);
+  if (!isNaN(val)) {
+    manualBalances.cash = val;
+    localStorage.setItem('manualBalances', JSON.stringify(manualBalances));
+  }
+});
+
+bankInput.addEventListener('input', () => {
+  const val = parseFloat(bankInput.value);
+  if (!isNaN(val)) {
+    manualBalances.bank = val;
+    localStorage.setItem('manualBalances', JSON.stringify(manualBalances));
+  }
+});
+
+// Initial rendering
+renderTransactions();
+</script>
+</body>
+</html>
